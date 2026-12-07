@@ -71,8 +71,9 @@ module Google
       # @param [String] endpoint Override of the endpoint. Optional. Must be a
       #   full URL with a scheme, for example `"https://storage.example.com/"`.
       #   If the param is nil, uses the default endpoint. The endpoint (or, when
-      #   unset, `universe_domain`) also determines the host used by signed
-      #   URLs (including the V4 signed `host` header).
+      #   unset, `universe_domain`) also determines the host used by
+      #   {File#public_url}, signed URLs (including the V4 signed `host` header),
+      #   and signed POST policies.
       # @param universe_domain [String] Override of the universe domain. Optional.
       #   If unset or nil, uses the default unvierse domain
       # @param [Integer] upload_chunk_size The chunk size of storage upload, in bytes.
@@ -156,8 +157,9 @@ module Google
       # @param [String] endpoint Override of the endpoint. Optional. Must be a
       #   full URL with a scheme, for example `"https://storage.example.com/"`.
       #   If the param is nil, uses the default endpoint. The endpoint (or, when
-      #   unset, `universe_domain`) also determines the host used by signed
-      #   URLs (including the V4 signed `host` header).
+      #   unset, `universe_domain`) also determines the host used by
+      #   {File#public_url}, signed URLs (including the V4 signed `host` header),
+      #   and signed POST policies.
       # @param universe_domain [String] Override of the universe domain. Optional.
       #   If unset or nil, uses the default unvierse domain
       # @param [Integer] upload_chunk_size The chunk size of storage upload, in bytes.
@@ -210,8 +212,9 @@ module Google
       # * `endpoint` - (String) Override of the endpoint, or `nil` to use the
       #   default endpoint. Must be a full URL with an `http`/`https` scheme,
       #   for example `"https://storage.example.com/"`. The endpoint (or, when
-      #   unset, `universe_domain`) also determines the host used by signed
-      #   URLs (including the V4 signed `host` header).
+      #   unset, `universe_domain`) also determines the host used by
+      #   {File#public_url}, signed URLs (including the V4 signed `host` header),
+      #   and signed POST policies.
       # * `scope` - (String, Array<String>) The OAuth 2.0 scopes controlling
       #   the set of resources and operations that the connection can access.
       # * `retries` - (Integer) Number of times to retry requests on server
