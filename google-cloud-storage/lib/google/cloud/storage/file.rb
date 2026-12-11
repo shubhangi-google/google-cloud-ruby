@@ -2307,7 +2307,9 @@ module Google
               IO.copy_stream gz, temp_file
             end
             temp_file.rewind
-            ::File.open local_path, "wb" do |decompressed_file|
+            nofollow = defined?(::File::NOFOLLOW) ? ::File::NOFOLLOW : 0
+            flags = ::File::WRONLY | ::File::CREAT | ::File::TRUNC | nofollow
+            ::File.open local_path, flags, binmode: true do |decompressed_file|
               IO.copy_stream temp_file, decompressed_file
               decompressed_file
             end

@@ -14,6 +14,7 @@
 
 require "storage_helper"
 require "net/http"
+require "tmpdir"
 require "uri"
 require "zlib"
 
@@ -535,6 +536,34 @@ describe Google::Cloud::Storage::File, :storage do
       downloaded = file.download tmpfile, verify: :crc32c
 
       _(File.read(downloaded.path, mode: "rb")).must_equal "hello world" # decompressed file data
+    end
+  end
+
+  it "should raise when the destination is a symlink at gzip decompression write time" do
+    skip "File::NOFOLLOW is not supported on this platform" unless defined? File::NOFOLLOW
+    uploaded = bucket.create_file gzipped_string_io, "uploaded/with/gzip-symlink.txt",
+      content_type: "text/plain", content_encoding: "gzip"
+
+    Dir.mktmpdir "google-cloud-gzip" do |dir|
+      dest_path = File.join dir, "downloaded.txt"
+      victim_path = File.join dir, "victim.txt"
+      File.binwrite victim_path, "victim-data"
+
+      # Replace the destination with a symlink after the compressed data is read.
+      orig_open = Zlib::GzipReader.method :open
+      swap_after_read = lambda do |*args, &block|
+        orig_open.call(*args, &block).tap do
+          File.delete dest_path
+          File.symlink victim_path, dest_path
+        end
+      end
+
+      Zlib::GzipReader.stub :open, swap_after_read do
+        expect { uploaded.download dest_path }.must_raise SystemCallError
+      end
+
+      _(File.symlink?(dest_path)).must_equal true
+      _(File.binread(victim_path)).must_equal "victim-data"
     end
   end
 
